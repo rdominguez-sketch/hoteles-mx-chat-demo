@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mario Ximénez · Hoteles MX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f6f6f7;
+    --surface: #ffffff;
+    --border: #e8e8ea;
+    --text: #29292b;
+    --text-muted: #78797c;
+    --accent: #e64783;
+    --accent-dark: #c93669;
+    --accent-soft: #fdf1f6;
+    --accent-text: #ffffff;
+    --brand-green: #93d500;
+    --header-bg: #ffffff;
+    --header-border: #ececec;
+    --bubble-user: #fbe6ee;
+    --bubble-user-text: #7a1c46;
+    --bubble-assistant: #ffffff;
+    --shadow: 0 1px 3px rgba(30,30,35,0.06);
+    --shadow-md: 0 4px 16px rgba(30,30,35,0.06);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    height: 100%;
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    max-width: 760px;
+    margin: 0 auto;
+    background: var(--surface);
+    box-shadow: var(--shadow-md);
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px;
+    background: var(--header-bg);
+    border-bottom: 1px solid var(--header-border);
+    flex-shrink: 0;
+  }
+  header .header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .btn-outline {
+    flex-shrink: 0;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 9px 16px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+  .btn-outline:hover {
+    border-color: var(--accent);
+    color: var(--accent-dark);
+  }
+  header .logo-mark {
+    width: 46px;
+    height: 27px;
+    flex-shrink: 0;
+  }
+  header .divider {
+    width: 1px;
+    height: 26px;
+    background: var(--header-border);
+  }
+  header h1 {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0;
+    color: #4a4a4d;
+  }
+  header p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  main {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .welcome {
+    margin: auto 0;
+    text-align: center;
+    color: var(--text-muted);
+    padding: 24px 12px;
+  }
+  .welcome .accent-dot {
+    width: 34px;
+    height: 5px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--brand-green), var(--accent));
+    margin: 0 auto 14px;
+  }
+  .welcome h2 {
+    color: var(--text);
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 10px;
+  }
+  .welcome p {
+    font-size: 14px;
+    line-height: 1.5;
+    max-width: 480px;
+    margin: 0 auto 6px;
+  }
+  .hotel-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 420px;
+    margin: 22px auto 0;
+  }
+  .hotel-picker[hidden] { display: none; }
+  .select-wrap {
+    position: relative;
+  }
+  select#hotelSelect {
+    width: 100%;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 36px 12px 16px;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+  }
+  select#hotelSelect:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .select-chevron {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+  .btn-primary {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    background: var(--accent);
+    border: none;
+    border-radius: 999px;
+    padding: 12px 20px;
+    cursor: pointer;
+    transition: background 0.15s ease, opacity 0.15s ease;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--accent-dark);
+  }
+  .btn-primary:disabled {
+    background: #f6bcd4;
+    cursor: not-allowed;
+  }
+  .suggestions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    max-width: 600px;
+    margin: 20px auto 0;
+  }
+  .suggestion-chip {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    cursor: pointer;
+    text-align: left;
+    box-shadow: var(--shadow);
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  }
+  .suggestion-chip:hover {
+    border-color: var(--accent);
+    color: var(--accent-dark);
+    background: var(--accent-soft);
+  }
+  .suggestions[hidden] { display: none; }
+  @media (max-width: 480px) {
+    .suggestions { grid-template-columns: 1fr; max-width: 320px; }
+  }
+  .msg-row {
+    display: flex;
+    width: 100%;
+  }
+  .msg-row.user { justify-content: flex-end; }
+  .msg-row.assistant { justify-content: flex-start; }
+  .bubble {
+    max-width: 78%;
+    padding: 10px 14px;
+    border-radius: 14px;
+    font-size: 14.5px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    box-shadow: var(--shadow);
+  }
+  .msg-row.user .bubble {
+    background: var(--bubble-user);
+    color: var(--bubble-user-text);
+    border-bottom-right-radius: 4px;
+  }
+  .msg-row.assistant .bubble {
+    background: var(--bubble-assistant);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-bottom-left-radius: 4px;
+  }
+  .bubble a {
+    color: var(--accent-dark);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .bubble a:hover {
+    color: var(--accent);
+  }
+  .msg-image {
+    display: block;
+    max-width: 100%;
+    border-radius: 10px;
+    margin: 6px 0;
+  }
+  .msg-doc {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 6px 0;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--accent-soft);
+    text-decoration: none !important;
+    font-weight: 600;
+  }
+  .typing {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    padding: 4px 2px;
+  }
+  .typing span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: blink 1.2s infinite ease-in-out;
+  }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink {
+    0%, 80%, 100% { opacity: 0.25; }
+    40% { opacity: 1; }
+  }
+  footer {
+    padding: 14px 20px 20px;
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .input-bar {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 8px 8px 8px 14px;
+    box-shadow: var(--shadow);
+  }
+  .input-bar:focus-within {
+    border-color: var(--accent);
+  }
+  textarea {
+    flex: 1;
+    resize: none;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14.5px;
+    line-height: 1.4;
+    max-height: 140px;
+    padding: 6px 0;
+  }
+  textarea::placeholder { color: var(--text-muted); }
+  button#send {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: none;
+    background: var(--accent);
+    color: var(--accent-text);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    transition: background 0.15s ease;
+  }
+  button#send:hover:not(:disabled) {
+    background: var(--accent-dark);
+  }
+  button#send:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .disclaimer {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 10px;
+  }
+  .error-banner {
+    background: #fdecea;
+    color: #7a1f14;
+    border: 1px solid #f3c6bf;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 13px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="header-left">
+      <svg class="logo-mark" viewBox="0 0 302.68 177.49" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hoteles MX">
+        <path d="M286.29,124.06l16.39-14.56V79.74h0a76.88,76.88,0,0,0-27.06,0v17.6L265.9,106Zm-50.13,8.3-16.39,14.56v29.36a76.88,76.88,0,0,0,27.06,0h0V159.09l9.7-8.62Z" fill="#e64783"/>
+        <path d="M190.45,79.14a111.52,111.52,0,0,0-15.15,1l-18.84,41.26L137.62,80.19a109.82,109.82,0,0,0-30.3,0v96.25a82.62,82.62,0,0,0,26.26,0V124.31L144.65,148a66.94,66.94,0,0,0,23.62,0l11.07-23.69v52.13a82.62,82.62,0,0,0,26.26,0V80.19A111.52,111.52,0,0,0,190.45,79.14Z" fill="#76777a"/>
+        <path d="M302.68,146.92v29.36a76.88,76.88,0,0,1-27.06,0h0V159.09L219.77,109.5V79.74a76.88,76.88,0,0,1,27.06,0h0V97.33h0Z" fill="#93d500"/>
+        <path d="M40.53,35.19V63a18.51,18.51,0,0,1-3.91.38A18.16,18.16,0,0,1,32.81,63V38c0-7.35-2.67-13.83-13.16-13.83A24.88,24.88,0,0,0,7.72,27.47V63a17.59,17.59,0,0,1-3.81.38A19.16,19.16,0,0,1,0,63V.38A19.16,19.16,0,0,1,3.91,0,17.59,17.59,0,0,1,7.72.38V20.31a26.24,26.24,0,0,1,13.36-3.53C34.62,16.78,40.53,25.84,40.53,35.19Z" fill="#76777a"/>
+        <path d="M51.4,40.53c0-13.45,10-23.84,23.46-23.84S97.75,27.08,97.75,40.53s-10,23.75-23.46,23.75S51.4,54,51.4,40.53Zm38.53,0c0-9.73-5.91-16.69-15.36-16.69s-15.35,7-15.35,16.69,5.91,16.6,15.35,16.6S89.93,50.26,89.93,40.53Z" fill="#76777a"/>
+        <path d="M139.52,59.51a19.45,19.45,0,0,1-12.59,4.77c-9.06,0-15.64-4.29-15.64-15.07V24.7h-7.73a12.07,12.07,0,0,1-.38-3.15,11.38,11.38,0,0,1,.38-3.05h7.73V6.39A16.48,16.48,0,0,1,115.1,6a16.21,16.21,0,0,1,3.72.38V18.5h17.83a11,11,0,0,1,.39,3.05,11.67,11.67,0,0,1-.39,3.15H118.82v23c0,8.11,3.82,9.83,8.68,9.83a14.63,14.63,0,0,0,8.58-3.44A8.73,8.73,0,0,1,139.52,59.51Z" fill="#76777a"/>
+        <path d="M186,42.82H152.58c.57,8.3,6.29,14.5,14.49,14.5a19.22,19.22,0,0,0,13.36-4.68,8.88,8.88,0,0,1,4.19,5.25A26.5,26.5,0,0,1,167,64.37c-13.16,0-22.41-9.25-22.41-23.65,0-13.92,9.53-23.94,21.74-23.94,11.54,0,20,8.3,20,19.94A46.65,46.65,0,0,1,186,42.82Zm-7.63-6.39c0-6.1-3.25-12.78-12-12.78-7.82,0-12.78,5.82-13.64,12.78Z" fill="#76777a"/>
+        <path d="M197.68,63V.38A18.32,18.32,0,0,1,201.5,0a18.51,18.51,0,0,1,3.91.38V63a18.51,18.51,0,0,1-3.91.38A18.32,18.32,0,0,1,197.68,63Z" fill="#76777a"/>
+        <path d="M258.43,42.82H225.05c.57,8.3,6.3,14.5,14.5,14.5a19.19,19.19,0,0,0,13.35-4.68,8.81,8.81,0,0,1,4.19,5.25,26.5,26.5,0,0,1-17.64,6.48c-13.16,0-22.41-9.25-22.41-23.65,0-13.92,9.54-23.94,21.74-23.94,11.54,0,20,8.3,20,19.94A45,45,0,0,1,258.43,42.82Zm-7.63-6.39c0-6.1-3.24-12.78-12-12.78-7.82,0-12.78,5.82-13.63,12.78Z" fill="#76777a"/>
+        <path d="M266.53,58.75a10.88,10.88,0,0,1,4.39-5.54c2.19,1.82,5.53,4.39,13,4.39,8.11,0,11.25-3.05,11.25-7,0-3.72-2.76-6-11.44-7.06s-16.12-4.19-16.12-13.25c0-7.63,6.68-13.55,18.12-13.55,7.15,0,13,2.2,15.74,4.49a10.68,10.68,0,0,1-3.34,5.81,24.65,24.65,0,0,0-13.26-3.52c-6.77,0-9.72,2.38-9.72,5.91s2,5.53,10.2,6.67c10.68,1.43,17.36,5.15,17.36,13.45,0,9.25-7.16,14.78-18.79,14.78C274,64.37,268.63,60.75,266.53,58.75Z" fill="#76777a"/>
+      </svg>
+      <div class="divider"></div>
+      <div>
+        <h1>Mario Ximénez</h1>
+        <p>Anfitrión digital</p>
+      </div>
+    </div>
+    <button type="button" id="newChat" class="btn-outline">Nueva conversación</button>
+  </header>
+
+  <main id="thread">
+    <div class="welcome" id="welcome">
+      <h2>Hola, soy Mario Ximénez <span aria-hidden="true">👋</span></h2>
+      <p id="welcomeSub">Tu anfitrión digital de Hoteles MX. Elige tu hotel y pregúntame lo que necesites sobre tu estancia.</p>
+
+      <div class="hotel-picker" id="hotelPicker">
+        <div class="select-wrap">
+          <select id="hotelSelect">
+            <option value="" selected disabled>Selecciona tu hotel...</option>
+            <optgroup label="Hoteles MX">
+              <option>MX aeropuerto</option>
+              <option>MX condesa</option>
+              <option>MX congreso</option>
+              <option>MX fórum buenavista</option>
+              <option>MX lagunilla</option>
+              <option>MX garibaldi</option>
+              <option>MX zócalo</option>
+              <option>MX portal maya</option>
+            </optgroup>
+            <optgroup label="Hoteles MX más">
+              <option>MX más centro</option>
+              <option>MX más reforma</option>
+              <option>MX más roma</option>
+              <option>MX más cuautitlán</option>
+              <option>MX más san miguel de allende</option>
+            </optgroup>
+            <optgroup label="Hoteles VIVE MX">
+              <option>VIVE MX cuauhtémoc</option>
+              <option>VIVE MX wtc</option>
+              <option>VIVE MX el marqués</option>
+            </optgroup>
+            <optgroup label="Hostales CASA MX">
+              <option>CASA MX alameda</option>
+              <option>CASA MX bellas artes</option>
+              <option>CASA MX centro</option>
+              <option>CASA MX quinta avenida</option>
+            </optgroup>
+          </select>
+          <span class="select-chevron" aria-hidden="true">⌄</span>
+        </div>
+        <button type="button" id="continueBtn" class="btn-primary" disabled>Continuar</button>
+      </div>
+
+      <div class="suggestions" id="suggestions" hidden>
+        <button type="button" class="suggestion-chip" data-message="¿Qué recomiendas para hacer hoy cerca del hotel?">¿Qué recomiendas para hacer hoy cerca del hotel?</button>
+        <button type="button" class="suggestion-chip" data-message="¿A qué hora es el check-out?">¿A qué hora es el check-out?</button>
+        <button type="button" class="suggestion-chip" data-message="¿Tienen desayuno incluido?">¿Tienen desayuno incluido?</button>
+        <button type="button" class="suggestion-chip" data-message="¿Cómo llego desde el aeropuerto?">¿Cómo llego desde el aeropuerto?</button>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="input-bar">
+      <textarea id="input" rows="1" placeholder="Escribe tu mensaje..."></textarea>
+      <button id="send" aria-label="Enviar">➤</button>
+    </div>
+    <div class="disclaimer">Demo · Mario Ximénez, anfitrión digital de Hoteles MX</div>
+  </footer>
+</div>
+
+<script>
+  // Actualiza esta constante con la URL real de tu webhook de n8n (Production URL, no la de test).
+  const WEBHOOK_URL = "http://localhost:5678/webhook/hoteles-mx-chat";
+
+  const thread = document.getElementById("thread");
+  const welcome = document.getElementById("welcome");
+  const input = document.getElementById("input");
+  const sendBtn = document.getElementById("send");
+  const newChatBtn = document.getElementById("newChat");
+  const hotelPicker = document.getElementById("hotelPicker");
+  const hotelSelect = document.getElementById("hotelSelect");
+  const continueBtn = document.getElementById("continueBtn");
+  const welcomeSub = document.getElementById("welcomeSub");
+  const suggestions = document.getElementById("suggestions");
+
+  function getSessionId() {
+    let id = localStorage.getItem("hoteles_mx_session_id");
+    if (!id) {
+      id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
+      localStorage.setItem("hoteles_mx_session_id", id);
+    }
+    return id;
+  }
+  const sessionId = getSessionId();
+  let selectedHotel = localStorage.getItem("hoteles_mx_hotel") || "";
+
+  function applyHotelSelection() {
+    hotelPicker.hidden = true;
+    welcomeSub.textContent = "Tu anfitrión digital en " + selectedHotel + ". Pregúntame sobre tu estancia o recomendaciones de la zona.";
+    suggestions.hidden = false;
+  }
+
+  if (selectedHotel) applyHotelSelection();
+
+  hotelSelect.addEventListener("change", () => {
+    continueBtn.disabled = !hotelSelect.value;
+  });
+
+  continueBtn.addEventListener("click", () => {
+    if (!hotelSelect.value) return;
+    selectedHotel = hotelSelect.value;
+    localStorage.setItem("hoteles_mx_hotel", selectedHotel);
+    applyHotelSelection();
+    input.focus();
+  });
+
+  newChatBtn.addEventListener("click", () => {
+    localStorage.removeItem("hoteles_mx_session_id");
+    localStorage.removeItem("hoteles_mx_hotel");
+    location.reload();
+  });
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  // Convierte un subconjunto de Markdown (imágenes, links, links a PDF, negritas) a HTML seguro.
+  // El texto se escapa primero, así que solo nuestras propias etiquetas generadas quedan como HTML real.
+  function renderMarkdown(text) {
+    let html = escapeHtml(text);
+
+    // Viñetas: "* texto" o "- texto" al inicio de línea → "• texto"
+    html = html.replace(/^[ \t]*[*-] (?!\*)/gm, "• ");
+
+    html = html.replace(/!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/g, (m, alt, url) => {
+      return '<img src="' + url + '" alt="' + alt + '" class="msg-image" loading="lazy">';
+    });
+
+    html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+\.pdf)\)/gi, (m, label, url) => {
+      return '<a href="' + url + '" target="_blank" rel="noopener noreferrer" class="msg-doc">📄 ' + label + '</a>';
+    });
+
+    html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (m, label, url) => {
+      return '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + label + '</a>';
+    });
+
+    html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    html = html.replace(/\n/g, "<br>");
+    return html;
+  }
+
+  function addMessage(role, text) {
+    if (welcome && welcome.parentNode) welcome.remove();
+    const row = document.createElement("div");
+    row.className = "msg-row " + role;
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+    if (role === "assistant") {
+      bubble.innerHTML = renderMarkdown(text);
+    } else {
+      bubble.textContent = text;
+    }
+    row.appendChild(bubble);
+    thread.appendChild(row);
+    thread.scrollTop = thread.scrollHeight;
+    return bubble;
+  }
+
+  function addTyping() {
+    const row = document.createElement("div");
+    row.className = "msg-row assistant";
+    row.id = "typing-row";
+    const bubble = document.createElement("div");
+    bubble.className = "bubble typing";
+    bubble.innerHTML = "<span></span><span></span><span></span>";
+    row.appendChild(bubble);
+    thread.appendChild(row);
+    thread.scrollTop = thread.scrollHeight;
+  }
+
+  function removeTyping() {
+    const row = document.getElementById("typing-row");
+    if (row) row.remove();
+  }
+
+  function addError(text) {
+    const div = document.createElement("div");
+    div.className = "error-banner";
+    div.textContent = text;
+    thread.appendChild(div);
+    thread.scrollTop = thread.scrollHeight;
+  }
+
+  function autoResize() {
+    input.style.height = "auto";
+    input.style.height = Math.min(input.scrollHeight, 140) + "px";
+  }
+  input.addEventListener("input", autoResize);
+
+  async function sendMessage() {
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = "";
+    autoResize();
+    sendBtn.disabled = true;
+
+    addMessage("user", text);
+    addTyping();
+
+    try {
+      const res = await fetch(WEBHOOK_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId, message: text, hotel: selectedHotel || null })
+      });
+
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      removeTyping();
+      addMessage("assistant", data.reply || "No obtuve una respuesta. Intenta de nuevo.");
+    } catch (err) {
+      removeTyping();
+      addError("No se pudo conectar con el asistente. Intenta de nuevo en unos segundos.");
+      console.error(err);
+    } finally {
+      sendBtn.disabled = false;
+      input.focus();
+    }
+  }
+
+  sendBtn.addEventListener("click", sendMessage);
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  document.querySelectorAll(".suggestion-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      input.value = chip.dataset.message || chip.textContent;
+      sendMessage();
+    });
+  });
+</script>
+</body>
+</html>
