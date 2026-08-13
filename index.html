@@ -450,7 +450,7 @@
 
 <script>
   // Actualiza esta constante con la URL real de tu webhook de n8n (Production URL, no la de test).
-  const WEBHOOK_URL = "http://localhost:5678/webhook/hoteles-mx-chat";
+  const WEBHOOK_URL = "https://freefall-footless-saint.ngrok-free.dev/webhook/hoteles-mx-chat";
 
   const thread = document.getElementById("thread");
   const welcome = document.getElementById("welcome");
@@ -592,7 +592,7 @@
     try {
       const res = await fetch(WEBHOOK_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "ngrok-skip-browser-warning": "true" },
         body: JSON.stringify({ sessionId, message: text, hotel: selectedHotel || null })
       });
 
