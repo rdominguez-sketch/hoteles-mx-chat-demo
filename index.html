@@ -480,7 +480,12 @@
     suggestions.hidden = false;
   }
 
-  if (selectedHotel) applyHotelSelection();
+  // No saltamos directo al chat aunque haya un hotel guardado de una visita anterior:
+  // solo lo dejamos preseleccionado en el selector para que el huésped confirme con un clic.
+  if (selectedHotel) {
+    hotelSelect.value = selectedHotel;
+    continueBtn.disabled = !hotelSelect.value;
+  }
 
   hotelSelect.addEventListener("change", () => {
     continueBtn.disabled = !hotelSelect.value;
